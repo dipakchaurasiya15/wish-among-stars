@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070815">
+  <meta name="description" content="Create and share a little birthday magic, made just for someone special.">
+  <title>Make a Birthday Wish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <svg class="constellation-layer" aria-hidden="true" focusable="false" viewBox="0 0 1200 800" preserveAspectRatio="none">
+    <g class="constellation-lines">
+      <path d="M105 170 158 126 222 151 270 94 329 126"></path>
+      <path d="M850 174 905 124 965 148 1018 94 1082 130"></path>
+      <path d="M145 602 205 565 260 590 310 542"></path>
+      <path d="M880 590 936 548 1000 577 1058 530 1112 558"></path>
+    </g>
+    <g class="constellation-stars">
+      <circle cx="105" cy="170" r="2"></circle>
+      <circle cx="158" cy="126" r="2.5"></circle>
+      <circle cx="222" cy="151" r="1.8"></circle>
+      <circle cx="270" cy="94" r="2.5"></circle>
+      <circle cx="329" cy="126" r="1.8"></circle>
+      <circle cx="850" cy="174" r="1.8"></circle>
+      <circle cx="905" cy="124" r="2.4"></circle>
+      <circle cx="965" cy="148" r="1.8"></circle>
+      <circle cx="1018" cy="94" r="2.5"></circle>
+      <circle cx="1082" cy="130" r="1.8"></circle>
+      <circle cx="145" cy="602" r="1.8"></circle>
+      <circle cx="205" cy="565" r="2.4"></circle>
+      <circle cx="260" cy="590" r="1.8"></circle>
+      <circle cx="310" cy="542" r="2"></circle>
+      <circle cx="880" cy="590" r="1.8"></circle>
+      <circle cx="936" cy="548" r="2.4"></circle>
+      <circle cx="1000" cy="577" r="1.8"></circle>
+      <circle cx="1058" cy="530" r="2.4"></circle>
+      <circle cx="1112" cy="558" r="1.8"></circle>
+    </g>
+  </svg>
+
+  <main>
+    <section class="generator-screen" id="generatorScreen" aria-labelledby="generatorTitle">
+      <div class="generator-card">
+        <p class="eyebrow">A little magic, made by you</p>
+        <h1 id="generatorTitle">Make their day <span>shine.</span></h1>
+        <p class="generator-intro">Create a birthday surprise they can open anywhere. Add your words, choose a theme, and share the link.</p>
+
+        <form id="generatorForm">
+          <label class="field">
+            <span>Recipient name</span>
+            <input id="recipientInput" name="name" type="text" maxlength="60" placeholder="e.g. Priya" autocomplete="off" required>
+          </label>
+
+          <label class="field">
+            <span>Your birthday message</span>
+            <textarea id="messageInput" name="msg" rows="2" maxlength="180" placeholder="e.g. Happy birthday to the best sister!" required></textarea>
+          </label>
+
+          <label class="field">
+            <span>Personal message</span>
+            <textarea id="wishInput" name="wish" rows="5" placeholder="Add a heartfelt note. You can write multiple paragraphs."></textarea>
+          </label>
+
+          <label class="field">
+            <span>Letter title</span>
+            <input id="wishTitleInput" name="wishTitle" type="text" maxlength="80" value="A Letter Written Among The Stars ✨" autocomplete="off">
+          </label>
+
+          <label class="field">
+            <span>From</span>
+            <input id="senderInput" name="from" type="text" maxlength="60" placeholder="e.g. Dipak" autocomplete="off" required>
+          </label>
+
+          <label class="field">
+            <span>Choose a theme</span>
+            <select id="themeInput" name="theme">
+              <option value="galaxy">Galaxy</option>
+              <option value="fireworks">Fireworks</option>
+              <option value="space-dream">Space Dream</option>
+              <option value="gold-celebration">Gold Celebration</option>
+            </select>
+          </label>
+
+          <div class="form-actions">
+            <button class="primary-button" type="submit">Generate link</button>
+            <button class="secondary-button" id="previewButton" type="button">Preview card</button>
+          </div>
+        </form>
+
+        <section class="share-card" id="shareCard" aria-labelledby="shareTitle" hidden>
+          <h2 id="shareTitle">Your birthday link is ready</h2>
+          <div class="link-row">
+            <input id="generatedLink" type="text" aria-label="Generated birthday link" readonly>
+            <button class="copy-button" id="copyButton" type="button">Copy</button>
+          </div>
+          <a class="whatsapp-button" id="whatsappButton" href="#" target="_blank" rel="noopener noreferrer">Share via WhatsApp</a>
+          <p class="form-status" id="formStatus" role="status" aria-live="polite"></p>
+        </section>
+      </div>
+      <p class="generator-footnote">No sign-up. No database. Just a link full of birthday magic.</p>
+    </section>
+
+    <section class="gift-screen" id="giftScreen" aria-label="Birthday gift" hidden>
+      <button class="gift-button" id="giftButton" type="button" aria-label="Open your birthday gift">
+        <span class="gift" aria-hidden="true">
+          <span class="gift-lid">
+            <span class="lid-ribbon"></span>
+            <span class="bow bow-left"></span>
+            <span class="bow bow-right"></span>
+            <span class="bow-knot"></span>
+          </span>
+          <span class="gift-box">
+            <span class="box-ribbon"></span>
+            <span class="box-shine"></span>
+          </span>
+        </span>
+      </button>
+      <p class="gift-prompt">Tap the Gift to Open</p>
+      <p class="gift-caption">A little magic is waiting inside</p>
+    </section>
+
+    <section class="birthday-scene" id="birthdayScene" aria-hidden="true">
+      <div class="birthday-message" id="birthdayMessage">
+        <h1 class="birthday-heading">
+          <span class="birthday-line" id="birthdayLine"></span>
+          <span class="name-line" id="nameLine"></span>
+          <span class="type-cursor" id="typeCursor" aria-hidden="true"></span>
+        </h1>
+        <p class="sender-line" id="senderLine"></p>
+        <section class="personal-note" id="personalNote" aria-labelledby="personalNoteTitle" hidden>
+          <h2 id="personalNoteTitle">A Letter Written Among The Stars ✨</h2>
+          <p id="personalMessageText"></p>
+        </section>
+      </div>
+      <button class="sound-button" id="soundButton" type="button" aria-pressed="false" aria-label="Mute birthday music">
+        <span class="sound-icon" aria-hidden="true">♫</span>
+        <span class="sound-label">Music on</span>
+      </button>
+      <button class="back-button" id="backButton" type="button" hidden>Back to generator</button>
+    </section>
+  </main>
+
+  <audio id="birthdayAudio" loop preload="none">
+    <source src="birthdaysong.mp3" type="audio/mpeg">
+    <source src="birthdaysong.mp4" type="audio/mp4">
+  </audio>
+</body>
+</html>
