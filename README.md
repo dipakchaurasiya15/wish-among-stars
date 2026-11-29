@@ -47,7 +47,7 @@ The project features a gift-opening animation, personalized birthday messages, a
 
 Visit the website:
 
-**https://dipakchaurasiya15.github.io/Suprise_foryou/**
+**https://dipakchaurasiya15.github.io/wish-among-stars/**
 
 ## 📸 Preview
 
