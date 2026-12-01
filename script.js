@@ -31,21 +31,28 @@
   const stars = [];
   const rockets = [];
   const particles = [];
+  const particlePool = [];
   const giftSparks = [];
   const shootingStars = [];
   const random = (min, max) => min + Math.random() * (max - min);
   let width = 0;
   let height = 0;
   let pixelRatio = 1;
+  let isMobile = window.innerWidth < 768;
   let sceneStarted = false;
   let lastFrame = 0;
   let lastLaunch = 0;
   let lastShootingStar = 0;
   let launchDelay = 700;
   let animationFrame = 0;
+  let resizeTimeout = 0;
+  let typingTimeout = 0;
+  let giftLeavingTimeout = 0;
+  let soundRevealTimeout = 0;
   let musicLoadTimeout = 0;
   let noteRevealTimeout = 0;
   let musicIsPlaying = false;
+  let resumeMusicOnVisible = false;
   let activeCard = null;
   let musicUnavailable = false;
 
@@ -82,6 +89,7 @@
   function setCardData(card) {
     activeCard = card;
     window.clearTimeout(noteRevealTimeout);
+    window.clearTimeout(typingTimeout);
     document.body.classList.remove("theme-galaxy", "theme-fireworks", "theme-space-dream", "theme-gold-celebration");
     document.body.classList.add("is-card", `theme-${card.theme}`);
     birthdayScene.classList.toggle("has-personal-message", Boolean(card.wish));
@@ -159,14 +167,17 @@
   function resize() {
     width = window.innerWidth;
     height = window.innerHeight;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    isMobile = width < 768;
+    pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5);
     canvas.width = Math.round(width * pixelRatio);
     canvas.height = Math.round(height * pixelRatio);
     canvas.style.width = `${width}px`;
     canvas.style.height = `${height}px`;
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
 
-    const desiredCount = Math.max(220, Math.min(430, Math.round(width * height / 3000)));
+    const desiredCount = isMobile
+      ? Math.max(90, Math.min(170, Math.round(width * height / 6000)))
+      : Math.max(220, Math.min(430, Math.round(width * height / 3000)));
     stars.length = 0;
     for (let i = 0; i < desiredCount; i += 1) {
       stars.push({
@@ -178,7 +189,26 @@
         base: random(0.25, 0.82)
       });
     }
-    if (sceneStarted && !animationFrame) animationFrame = window.requestAnimationFrame(frame);
+    while (particles.length > maxFireworkParticles()) {
+      const particle = particles.pop();
+      if (particlePool.length < maxFireworkParticles()) particlePool.push(particle);
+    }
+    requestFrame();
+  }
+
+  function handleResize() {
+    window.clearTimeout(resizeTimeout);
+    resizeTimeout = window.setTimeout(resize, 120);
+  }
+
+  function maxFireworkParticles() {
+    return isMobile ? 120 : 300;
+  }
+
+  function requestFrame() {
+    if (!document.hidden && !animationFrame && (sceneStarted || giftSparks.length)) {
+      animationFrame = window.requestAnimationFrame(frame);
+    }
   }
 
   function protectedRect() {
@@ -204,7 +234,7 @@
       ctx.beginPath();
       ctx.fillStyle = `rgba(235, 241, 255, ${alpha})`;
       ctx.shadowColor = "rgba(172, 201, 255, 0.75)";
-      ctx.shadowBlur = star.radius > 1.15 ? 5 : 0;
+      ctx.shadowBlur = star.radius > 1.15 && !isMobile ? 5 : 0;
       ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -215,7 +245,8 @@
     const centerX = width / 2;
     const centerY = height / 2;
     const palette = ["#fff4bd", "#ffbd69", "#ff7ee5", "#9af5ff", "#d4a2ff"];
-    for (let i = 0; i < 145; i += 1) {
+    const sparkCount = isMobile ? 90 : 145;
+    for (let i = 0; i < sparkCount; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const speed = random(1.3, 7.2);
       giftSparks.push({
@@ -238,22 +269,28 @@
       spark.x += spark.vx * delta * 60;
       spark.y += spark.vy * delta * 60;
       spark.vy += 0.06 * delta * 60;
+      if (spark.age >= spark.life
+        || spark.x < -32 || spark.x > width + 32
+        || spark.y < -32 || spark.y > height + 32) {
+        giftSparks.splice(i, 1);
+        continue;
+      }
       const alpha = Math.max(0, 1 - spark.age / spark.life);
       ctx.globalAlpha = alpha;
       ctx.fillStyle = spark.color;
       ctx.shadowColor = spark.color;
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = isMobile ? 7 : 12;
       ctx.beginPath();
       ctx.arc(spark.x, spark.y, spark.radius * alpha, 0, Math.PI * 2);
       ctx.fill();
-      if (spark.age >= spark.life) giftSparks.splice(i, 1);
     }
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
   }
 
   function drawShootingStars(time, delta) {
-    if (time - lastShootingStar > random(4200, 8500)) {
+    if (time - lastShootingStar > random(4200, 8500)
+      && shootingStars.length < (isMobile ? 1 : 2)) {
       shootingStars.push({
         x: random(width * 0.08, width * 0.92),
         y: random(0, height * 0.38),
@@ -270,17 +307,22 @@
       star.life += delta;
       star.x += star.vx * delta * 60;
       star.y += star.vy * delta * 60;
+      if (star.life >= star.maxLife
+        || star.x < -32 || star.x > width + 32
+        || star.y < -32 || star.y > height + 32) {
+        shootingStars.splice(i, 1);
+        continue;
+      }
       const alpha = Math.max(0, 1 - star.life / star.maxLife);
       ctx.globalAlpha = alpha;
       ctx.strokeStyle = "#d9efff";
       ctx.lineWidth = 1.5;
       ctx.shadowColor = "#8befff";
-      ctx.shadowBlur = 9;
+      ctx.shadowBlur = isMobile ? 5 : 9;
       ctx.beginPath();
       ctx.moveTo(star.x, star.y);
       ctx.lineTo(star.x - star.vx * 7, star.y - star.vy * 7);
       ctx.stroke();
-      if (star.life >= star.maxLife) shootingStars.splice(i, 1);
     }
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
@@ -303,7 +345,7 @@
 
   function launchRocket() {
     const target = chooseTarget();
-    if (!target) return;
+    if (!target || rockets.length >= (isMobile ? 2 : 3)) return;
     const startX = Math.max(0, Math.min(width, target.x + random(-width * 0.16, width * 0.16)));
     const startY = height + 12;
     const duration = random(0.85, 1.35);
@@ -322,9 +364,17 @@
       gravity,
       age: 0,
       duration,
-      trail: [],
+      trail: Array.from({ length: 9 }, () => ({ x: startX, y: startY })),
+      trailIndex: 0,
+      trailCount: 0,
       color: `hsl(${Math.floor(random(0, 360))} 100% 72%)`
     });
+  }
+
+  function addParticle(particle) {
+    if (particles.length >= maxFireworkParticles()) return false;
+    particles.push(Object.assign(particlePool.pop() || {}, particle));
+    return true;
   }
 
   function explode(rocket) {
@@ -340,10 +390,10 @@
       const angle = (branch / branches) * Math.PI * 2 + random(-0.09, 0.09);
       const branchSpeed = speed * random(0.82, 1.18);
       const curve = random(-0.022, 0.022);
-      for (let point = 0; point < perBranch; point += 1) {
+      for (let point = 0; point < perBranch && particles.length < maxFireworkParticles(); point += 1) {
         const progress = (point + 1) / perBranch;
         const particleSpeed = branchSpeed * (0.72 + progress * 0.33);
-        particles.push({
+        addParticle({
           x: rocket.targetX,
           y: rocket.targetY,
           previousX: rocket.targetX,
@@ -357,15 +407,16 @@
           age: 0,
           life: random(1.2, 2.1),
           color,
-          sparkle: Math.random() < 0.32
+          sparkle: Math.random() < (isMobile ? 0.2 : 0.32)
         });
       }
     }
 
-    for (let i = 0; i < 30; i += 1) {
+    const sparkleCount = isMobile ? 12 : 30;
+    for (let i = 0; i < sparkleCount && particles.length < maxFireworkParticles(); i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const particleSpeed = random(0.7, 2.3);
-      particles.push({
+      addParticle({
         x: rocket.targetX,
         y: rocket.targetY,
         previousX: rocket.targetX,
@@ -390,16 +441,20 @@
       rocket.age += delta;
       rocket.x = rocket.startX + rocket.vx * rocket.age;
       rocket.y = rocket.startY + rocket.vy * rocket.age + 0.5 * rocket.gravity * rocket.age * rocket.age;
-      rocket.trail.push({ x: rocket.x, y: rocket.y });
-      if (rocket.trail.length > 9) rocket.trail.shift();
+      rocket.trail[rocket.trailIndex].x = rocket.x;
+      rocket.trail[rocket.trailIndex].y = rocket.y;
+      rocket.trailIndex = (rocket.trailIndex + 1) % rocket.trail.length;
+      rocket.trailCount = Math.min(rocket.trailCount + 1, rocket.trail.length);
 
-      for (let j = 1; j < rocket.trail.length; j += 1) {
-        const from = rocket.trail[j - 1];
-        const to = rocket.trail[j];
+      for (let j = 1; j < rocket.trailCount; j += 1) {
+        const fromIndex = (rocket.trailIndex - rocket.trailCount + j - 1 + rocket.trail.length * 2) % rocket.trail.length;
+        const toIndex = (fromIndex + 1) % rocket.trail.length;
+        const from = rocket.trail[fromIndex];
+        const to = rocket.trail[toIndex];
         ctx.beginPath();
         ctx.strokeStyle = rocket.color;
-        ctx.globalAlpha = (j / rocket.trail.length) * 0.62;
-        ctx.lineWidth = 1.3 + j / rocket.trail.length;
+        ctx.globalAlpha = (j / rocket.trailCount) * 0.62;
+        ctx.lineWidth = 1.3 + j / rocket.trailCount;
         ctx.moveTo(from.x, from.y);
         ctx.lineTo(to.x, to.y);
         ctx.stroke();
@@ -407,7 +462,7 @@
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#fff8d8";
       ctx.shadowColor = rocket.color;
-      ctx.shadowBlur = 13;
+      ctx.shadowBlur = isMobile ? 7 : 13;
       ctx.beginPath();
       ctx.arc(rocket.x, rocket.y, 2.3, 0, Math.PI * 2);
       ctx.fill();
@@ -436,13 +491,23 @@
       particle.x += particle.vx * step;
       particle.y += particle.vy * step;
 
+      if (particle.age >= particle.life
+        || particle.x < -32 || particle.x > width + 32
+        || particle.y < -32 || particle.y > height + 32) {
+        particles.splice(i, 1);
+        if (particlePool.length < maxFireworkParticles()) particlePool.push(particle);
+        continue;
+      }
+
       const fade = Math.max(0, 1 - particle.age / particle.life);
       const flicker = particle.sparkle && Math.random() < 0.18 ? 0.3 : 1;
       ctx.globalAlpha = fade * flicker;
       ctx.strokeStyle = particle.color;
       ctx.lineWidth = particle.radius * fade;
       ctx.shadowColor = particle.color;
-      ctx.shadowBlur = particle.sparkle ? 8 : 3;
+      ctx.shadowBlur = particle.sparkle
+        ? (isMobile ? 4 : 8)
+        : (isMobile ? 1.5 : 3);
       ctx.beginPath();
       ctx.moveTo(particle.previousX, particle.previousY);
       ctx.lineTo(particle.x, particle.y);
@@ -454,7 +519,6 @@
         ctx.arc(particle.x, particle.y, particle.radius * 0.8, 0, Math.PI * 2);
         ctx.fill();
       }
-      if (particle.age >= particle.life) particles.splice(i, 1);
     }
     ctx.globalAlpha = 1;
     ctx.shadowBlur = 0;
@@ -468,7 +532,7 @@
     ctx.rect(safe.left, safe.top, safe.right - safe.left, safe.bottom - safe.top);
     ctx.clip("evenodd");
 
-    if (time - lastLaunch >= launchDelay && rockets.length < 3) {
+    if (time - lastLaunch >= launchDelay && rockets.length < (isMobile ? 2 : 3)) {
       launchRocket();
       lastLaunch = time;
       launchDelay = random(620, 1250);
@@ -493,7 +557,7 @@
     }
     drawGiftBurst(delta);
     if (sceneStarted || giftSparks.length) {
-      animationFrame = window.requestAnimationFrame(frame);
+      requestFrame();
     }
   }
 
@@ -526,7 +590,7 @@
       }
       characters[position].target.textContent += characters[position].character;
       position += 1;
-      window.setTimeout(typeNext, reducedMotion.matches ? 10 : random(45, 85));
+      typingTimeout = window.setTimeout(typeNext, reducedMotion.matches ? 10 : random(45, 85));
     }
 
     typeNext();
@@ -606,16 +670,20 @@
     lastShootingStar = performance.now();
     typeText();
     startMusic();
-    if (!animationFrame) animationFrame = window.requestAnimationFrame(frame);
-    window.setTimeout(() => {
+    requestFrame();
+    giftLeavingTimeout = window.setTimeout(() => {
       giftScreen.classList.add("is-leaving");
     }, reducedMotion.matches ? 20 : 780);
-    window.setTimeout(() => soundButton.classList.add("is-visible"), 900);
+    soundRevealTimeout = window.setTimeout(() => soundButton.classList.add("is-visible"), 900);
   }
 
   function returnToGenerator() {
     window.clearTimeout(musicLoadTimeout);
     window.clearTimeout(noteRevealTimeout);
+    window.clearTimeout(typingTimeout);
+    window.clearTimeout(giftLeavingTimeout);
+    window.clearTimeout(soundRevealTimeout);
+    resumeMusicOnVisible = false;
     musicIsPlaying = false;
     if (birthdayAudio) {
       birthdayAudio.pause();
@@ -693,7 +761,31 @@
     console.error("Could not load birthdaysong.mp3 or the birthdaysong.mp4 fallback.");
   });
 
-  window.addEventListener("resize", resize, { passive: true });
+  document.addEventListener("visibilitychange", () => {
+    document.body.classList.toggle("is-page-hidden", document.hidden);
+    if (document.hidden) {
+      resumeMusicOnVisible = !birthdayAudio.paused;
+      if (resumeMusicOnVisible) birthdayAudio.pause();
+      window.clearTimeout(musicLoadTimeout);
+      if (animationFrame) window.cancelAnimationFrame(animationFrame);
+      animationFrame = 0;
+      lastFrame = 0;
+      return;
+    }
+
+    requestFrame();
+    if (resumeMusicOnVisible && sceneStarted && !musicUnavailable) {
+      resumeMusicOnVisible = false;
+      birthdayAudio.play().catch((error) => {
+        console.warn("Birthday music could not resume automatically:", error);
+        soundLabel.textContent = "Tap for music";
+        soundButton.setAttribute("aria-label", "Start birthday music");
+      });
+      scheduleMusicCheck();
+    }
+  });
+
+  window.addEventListener("resize", handleResize, { passive: true });
   resize();
 
   const sharedCard = readCardFromUrl();
