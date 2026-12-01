@@ -10,6 +10,9 @@
   const formStatus = document.getElementById("formStatus");
   const previewButton = document.getElementById("previewButton");
   const backButton = document.getElementById("backButton");
+  const cakeScreen = document.getElementById("cakeScreen");
+  const blowCandleButton = document.getElementById("blowCandleButton");
+  const balloonScreen = document.getElementById("balloonScreen");
   const giftScreen = document.getElementById("giftScreen");
   const giftButton = document.getElementById("giftButton");
   const birthdayScene = document.getElementById("birthdayScene");
@@ -38,6 +41,8 @@
 
   const allowedThemes = new Set(["galaxy", "fireworks", "space-dream", "gold-celebration"]);
   const defaultWishTitle = "A Letter Written Among The Stars ✨";
+  const candleSequenceDuration = 520;
+  const balloonSequenceDuration = 4300;
   const stars = [];
   const rockets = [];
   const particles = [];
@@ -73,13 +78,17 @@
   let resizeTimeout = 0;
   let typingTimeout = 0;
   let giftLeavingTimeout = 0;
-  let soundRevealTimeout = 0;
   let musicLoadTimeout = 0;
   let noteRevealTimeout = 0;
+  let sequenceTimer = 0;
+  let sequenceTimerStartedAt = 0;
+  let sequenceTimeRemaining = 0;
+  let sequenceTimerCallback = null;
   let musicIsPlaying = false;
   let resumeMusicOnVisible = false;
   let activeCard = null;
   let musicUnavailable = false;
+  let balloonSequenceActive = false;
 
   if (performanceMode) document.body.classList.add("performance-mode");
 
@@ -133,15 +142,159 @@
     document.title = `A Birthday Surprise for ${card.name}`;
   }
 
+  function clearSequenceTimer() {
+    window.clearTimeout(sequenceTimer);
+    sequenceTimer = 0;
+    sequenceTimerStartedAt = 0;
+    sequenceTimeRemaining = 0;
+    sequenceTimerCallback = null;
+  }
+
+  function scheduleSequenceTimer() {
+    if (!sequenceTimerCallback || sequenceTimer || document.hidden) return;
+    sequenceTimerStartedAt = performance.now();
+    sequenceTimer = window.setTimeout(() => {
+      sequenceTimer = 0;
+      if (document.hidden) {
+        sequenceTimeRemaining = Math.max(
+          0,
+          sequenceTimeRemaining - (performance.now() - sequenceTimerStartedAt)
+        );
+        sequenceTimerStartedAt = 0;
+        return;
+      }
+      sequenceTimeRemaining = 0;
+      sequenceTimerStartedAt = 0;
+      const callback = sequenceTimerCallback;
+      sequenceTimerCallback = null;
+      callback();
+    }, sequenceTimeRemaining);
+  }
+
+  function startSequenceTimer(duration, callback) {
+    clearSequenceTimer();
+    sequenceTimeRemaining = duration;
+    sequenceTimerCallback = callback;
+    scheduleSequenceTimer();
+  }
+
+  function pauseSequenceTimer() {
+    if (!sequenceTimer) return;
+    window.clearTimeout(sequenceTimer);
+    sequenceTimer = 0;
+    sequenceTimeRemaining = Math.max(
+      0,
+      sequenceTimeRemaining - (performance.now() - sequenceTimerStartedAt)
+    );
+    sequenceTimerStartedAt = 0;
+  }
+
   function showCard(card, preview) {
     setCardData(card);
+    clearSequenceTimer();
     generatorScreen.hidden = true;
-    giftScreen.hidden = false;
+    cakeScreen.hidden = false;
+    cakeScreen.classList.remove("is-blowing", "is-leaving");
+    blowCandleButton.disabled = false;
+    balloonSequenceActive = false;
+    balloonScreen.hidden = true;
+    balloonScreen.classList.remove("is-active");
+    balloonScreen.replaceChildren();
+    giftScreen.hidden = true;
     birthdayScene.classList.remove("is-visible");
     birthdayScene.setAttribute("aria-hidden", "true");
-    giftScreen.classList.remove("is-opening", "is-leaving");
-    soundButton.classList.remove("is-visible");
+    giftScreen.classList.remove("is-opening", "is-leaving", "is-arriving");
+    soundButton.classList.add("is-visible");
     backButton.hidden = !preview;
+    startMusic();
+  }
+
+  function createBalloon(className, color, x, drift, duration, delay) {
+    const element = document.createElement("span");
+    element.className = className;
+    element.style.setProperty("--balloon-x", `${x}%`);
+    element.style.setProperty("--balloon-drift", `${drift}px`);
+    element.style.setProperty("--balloon-finish", `${-drift * 0.55}px`);
+    element.style.setProperty("--balloon-color", color);
+    element.style.setProperty("--flight-duration", `${duration}s`);
+    element.style.setProperty("--flight-delay", `${delay}s`);
+    return element;
+  }
+
+  function startBalloonCelebration() {
+    if (balloonSequenceActive || cakeScreen.hidden) return;
+    balloonSequenceActive = true;
+    cakeScreen.classList.add("is-leaving");
+    balloonScreen.replaceChildren();
+
+    const balloons = [
+      { color: "#ff758f", x: 8, drift: -42 },
+      { color: "#ffd166", x: 22, drift: 30 },
+      { color: "#8befff", x: 36, drift: -25 },
+      { color: "#c89bff", x: 50, drift: 0 },
+      { color: "#83e6b2", x: 64, drift: 43 },
+      { color: "#ff9f70", x: 78, drift: -35 },
+      { color: "#ff758f", x: 92, drift: 26 }
+    ];
+    const confetti = [
+      { color: "#ff758f", x: 5, drift: -46 },
+      { color: "#ffd166", x: 12, drift: 32 },
+      { color: "#8befff", x: 19, drift: -18 },
+      { color: "#c89bff", x: 26, drift: 52 },
+      { color: "#83e6b2", x: 33, drift: -38 },
+      { color: "#ff9f70", x: 40, drift: 26 },
+      { color: "#ff758f", x: 47, drift: -54 },
+      { color: "#ffd166", x: 54, drift: 44 },
+      { color: "#8befff", x: 61, drift: -12 },
+      { color: "#c89bff", x: 68, drift: 38 },
+      { color: "#83e6b2", x: 75, drift: -42 },
+      { color: "#ff9f70", x: 82, drift: 18 },
+      { color: "#ff758f", x: 89, drift: -28 },
+      { color: "#ffd166", x: 96, drift: 48 }
+    ];
+    for (const balloon of balloons) {
+      balloonScreen.appendChild(createBalloon(
+        "celebration-balloon",
+        balloon.color,
+        balloon.x,
+        balloon.drift,
+        3.8,
+        0
+      ));
+    }
+    for (let i = 0; i < confetti.length; i += 1) {
+      const particle = confetti[i];
+      balloonScreen.appendChild(createBalloon(
+        "celebration-confetti",
+        particle.color,
+        particle.x,
+        particle.drift,
+        3.2,
+        i * 0.06
+      ));
+    }
+    balloonScreen.hidden = false;
+    balloonScreen.classList.add("is-active");
+    console.info("[birthday-sequence] Balloon animation started");
+    startSequenceTimer(balloonSequenceDuration, () => {
+      if (!balloonSequenceActive || balloonScreen.hidden) return;
+      console.info("[birthday-sequence] Balloon animation completed");
+      revealGiftAfterBalloons();
+    });
+  }
+
+  function revealGiftAfterBalloons() {
+    if (!balloonSequenceActive) return;
+    balloonSequenceActive = false;
+    cakeScreen.hidden = true;
+    cakeScreen.classList.remove("is-blowing", "is-leaving");
+    balloonScreen.hidden = true;
+    balloonScreen.classList.remove("is-active");
+    balloonScreen.replaceChildren();
+    giftScreen.hidden = false;
+    giftScreen.classList.remove("is-opening", "is-leaving");
+    giftScreen.classList.add("is-arriving");
+    console.info("[birthday-sequence] Gift shown");
   }
 
   function createShareLink(card) {
@@ -681,18 +834,19 @@
   }
 
   async function startMusic() {
-    if (musicUnavailable) return;
+    if (musicUnavailable || !birthdayAudio.paused) return;
     try {
       await birthdayAudio.play();
       if (birthdayAudio.error || birthdayAudio.networkState === 3) {
         markMusicUnavailable();
         return;
       }
-      birthdayAudio.muted = false;
-      soundButton.setAttribute("aria-pressed", "false");
-      soundButton.setAttribute("aria-label", "Mute birthday music");
-      if (musicIsPlaying) {
+      soundButton.setAttribute("aria-pressed", String(birthdayAudio.muted));
+      soundButton.setAttribute("aria-label", birthdayAudio.muted ? "Unmute birthday music" : "Mute birthday music");
+      if (musicIsPlaying && !birthdayAudio.muted) {
         soundLabel.textContent = "Music on";
+      } else if (birthdayAudio.muted) {
+        soundLabel.textContent = "Music muted";
       } else {
         soundLabel.textContent = "Loading music...";
       }
@@ -748,6 +902,7 @@
     birthdayScene.classList.add("is-visible");
     birthdayScene.setAttribute("aria-hidden", "false");
     giftScreen.classList.add("is-opening");
+    giftScreen.classList.remove("is-arriving");
     giftBurst();
     lastFrame = 0;
     lastRenderedFrame = 0;
@@ -757,12 +912,10 @@
     lastLaunch = performance.now();
     lastShootingStar = performance.now();
     typeText();
-    startMusic();
     requestFrame();
     giftLeavingTimeout = window.setTimeout(() => {
       giftScreen.classList.add("is-leaving");
     }, reducedMotion.matches ? 20 : 780);
-    soundRevealTimeout = window.setTimeout(() => soundButton.classList.add("is-visible"), 900);
   }
 
   function returnToGenerator() {
@@ -770,7 +923,7 @@
     window.clearTimeout(noteRevealTimeout);
     window.clearTimeout(typingTimeout);
     window.clearTimeout(giftLeavingTimeout);
-    window.clearTimeout(soundRevealTimeout);
+    clearSequenceTimer();
     resumeMusicOnVisible = false;
     musicIsPlaying = false;
     if (birthdayAudio) {
@@ -779,6 +932,13 @@
       birthdayAudio.muted = false;
     }
     sceneStarted = false;
+    balloonSequenceActive = false;
+    cakeScreen.hidden = true;
+    cakeScreen.classList.remove("is-blowing", "is-leaving");
+    blowCandleButton.disabled = false;
+    balloonScreen.hidden = true;
+    balloonScreen.classList.remove("is-active");
+    balloonScreen.replaceChildren();
     if (animationFrame) window.cancelAnimationFrame(animationFrame);
     animationFrame = 0;
     rockets.length = 0;
@@ -823,6 +983,20 @@
   });
 
   backButton.addEventListener("click", returnToGenerator);
+  blowCandleButton.addEventListener("click", () => {
+    if (blowCandleButton.disabled) return;
+    blowCandleButton.disabled = true;
+    cakeScreen.classList.add("is-blowing");
+    if (birthdayAudio.paused && !musicUnavailable) startMusic();
+    startSequenceTimer(candleSequenceDuration, () => {
+      if (cakeScreen.hidden || !cakeScreen.classList.contains("is-blowing")) return;
+      console.info("[birthday-sequence] Candle extinguished");
+      startBalloonCelebration();
+    });
+  });
+  giftScreen.addEventListener("animationend", (event) => {
+    if (event.animationName === "gift-arrive") giftScreen.classList.remove("is-arriving");
+  });
   giftButton.addEventListener("click", startScene);
   soundButton.addEventListener("click", () => {
     toggleMusic().catch((error) => {
@@ -852,6 +1026,7 @@
   document.addEventListener("visibilitychange", () => {
     document.body.classList.toggle("is-page-hidden", document.hidden);
     if (document.hidden) {
+      pauseSequenceTimer();
       resumeMusicOnVisible = !birthdayAudio.paused;
       if (resumeMusicOnVisible) birthdayAudio.pause();
       window.clearTimeout(musicLoadTimeout);
@@ -864,6 +1039,7 @@
       return;
     }
 
+    scheduleSequenceTimer();
     requestFrame();
     if (resumeMusicOnVisible && sceneStarted && !musicUnavailable) {
       resumeMusicOnVisible = false;

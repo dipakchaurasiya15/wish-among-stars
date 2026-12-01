@@ -106,6 +106,29 @@
       <p class="generator-footnote">No sign-up. No database. Just a link full of birthday magic.</p>
     </section>
 
+    <section class="cake-screen" id="cakeScreen" aria-label="Birthday cake" hidden>
+      <div class="cake-content">
+        <div class="cake" aria-hidden="true">
+          <div class="cake-glow"></div>
+          <div class="cake-layer cake-bottom"></div>
+          <div class="cake-layer cake-middle"></div>
+          <div class="cake-layer cake-top"></div>
+          <div class="candle">
+            <span class="candle-flame" id="candleFlame"></span>
+            <span class="candle-smoke" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <p class="cake-prompt">Make a wish and blow the candle</p>
+      <button class="primary-button cake-blow-button" id="blowCandleButton" type="button">Blow Candle</button>
+    </section>
+
+    <section class="balloon-screen" id="balloonScreen" aria-hidden="true" hidden></section>
+
     <section class="gift-screen" id="giftScreen" aria-label="Birthday gift" hidden>
       <button class="gift-button" id="giftButton" type="button" aria-label="Open your birthday gift">
         <span class="gift" aria-hidden="true">
@@ -138,12 +161,12 @@
           <p id="personalMessageText"></p>
         </section>
       </div>
-      <button class="sound-button" id="soundButton" type="button" aria-pressed="false" aria-label="Mute birthday music">
-        <span class="sound-icon" aria-hidden="true">♫</span>
-        <span class="sound-label">Music on</span>
-      </button>
       <button class="back-button" id="backButton" type="button" hidden>Back to generator</button>
     </section>
+    <button class="sound-button" id="soundButton" type="button" aria-pressed="false" aria-label="Mute birthday music">
+      <span class="sound-icon" aria-hidden="true">♫</span>
+      <span class="sound-label">Music on</span>
+    </button>
   </main>
 
   <audio id="birthdayAudio" loop preload="none">

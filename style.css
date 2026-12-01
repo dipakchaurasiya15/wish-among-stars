@@ -372,6 +372,293 @@ main {
   text-align: center;
 }
 
+.cake-screen {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: max(28px, env(safe-area-inset-top)) 20px max(34px, env(safe-area-inset-bottom));
+  overflow: hidden;
+  opacity: 1;
+  transition: opacity 650ms ease, transform 650ms ease;
+  animation: cake-appear 750ms ease both;
+}
+
+.cake-screen::before,
+.cake-screen::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.cake-screen::before {
+  background:
+    radial-gradient(ellipse at 50% 58%, rgba(255, 202, 119, 0.12), transparent 34%),
+    radial-gradient(circle at 22% 30%, rgba(226, 221, 255, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 24%, rgba(139, 239, 255, 0.68) 0 1px, transparent 2px),
+    radial-gradient(circle at 18% 72%, rgba(255, 230, 161, 0.64) 0 1px, transparent 2px),
+    radial-gradient(circle at 84% 70%, rgba(201, 123, 255, 0.58) 0 1px, transparent 2px);
+  opacity: 0.8;
+}
+
+.cake-screen::after {
+  background:
+    radial-gradient(circle at 36% 24%, rgba(255, 237, 191, 0.75) 0 1px, transparent 2px),
+    radial-gradient(circle at 66% 33%, rgba(139, 239, 255, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 30% 67%, rgba(201, 123, 255, 0.7) 0 1px, transparent 2px),
+    radial-gradient(circle at 72% 75%, rgba(255, 230, 161, 0.72) 0 1px, transparent 2px);
+  animation: cake-dust 6s ease-in-out infinite alternate;
+}
+
+.cake-screen.is-leaving {
+  opacity: 0;
+  transform: scale(0.98);
+  pointer-events: none;
+}
+
+.cake-content {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: min(84vw, 360px);
+  height: 282px;
+  flex: 0 0 auto;
+  place-items: center;
+}
+
+.cake {
+  position: relative;
+  width: 100%;
+  height: 250px;
+}
+
+.cake-glow {
+  position: absolute;
+  right: -10%;
+  bottom: -3px;
+  left: -10%;
+  height: 108px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255, 194, 110, 0.3), rgba(191, 122, 255, 0.1) 42%, transparent 72%);
+  opacity: 0.72;
+}
+
+.cake-layer {
+  position: absolute;
+  overflow: hidden;
+  border: 1px solid rgba(255, 237, 205, 0.72);
+  background: linear-gradient(180deg, #fff0d3 0 17%, #efbd78 18% 100%);
+  box-shadow: inset 0 -7px 12px rgba(114, 55, 60, 0.17), 0 13px 22px rgba(0, 0, 0, 0.28);
+}
+
+.cake-layer::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 17px;
+  border-radius: 50% 50% 8px 8px / 70% 70% 8px 8px;
+  background: linear-gradient(180deg, #fff8e9, #ffe2bd);
+  content: "";
+}
+
+.cake-bottom {
+  bottom: 13px;
+  left: 0;
+  width: 100%;
+  height: 82px;
+  border-radius: 12px 12px 22px 22px;
+}
+
+.cake-middle {
+  bottom: 78px;
+  left: 9%;
+  width: 82%;
+  height: 72px;
+  border-radius: 12px 12px 16px 16px;
+}
+
+.cake-top {
+  bottom: 136px;
+  left: 19%;
+  width: 62%;
+  height: 62px;
+  border-radius: 13px 13px 14px 14px;
+}
+
+.cake-top::after {
+  position: absolute;
+  right: 12%;
+  bottom: 10px;
+  left: 12%;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 249, 226, 0.7);
+  content: "";
+}
+
+.candle {
+  position: absolute;
+  z-index: 2;
+  bottom: 191px;
+  left: calc(50% - 9px);
+  width: 18px;
+  height: 61px;
+  border: 1px solid rgba(255, 247, 215, 0.72);
+  border-radius: 5px 5px 2px 2px;
+  background: repeating-linear-gradient(135deg, #fff1c9 0 6px, #e99cc5 6px 11px);
+  box-shadow: 0 0 13px rgba(255, 207, 142, 0.34);
+}
+
+.candle::before {
+  position: absolute;
+  top: -3px;
+  left: 6px;
+  width: 4px;
+  height: 7px;
+  background: #4a3146;
+  content: "";
+}
+
+.candle-flame {
+  position: absolute;
+  top: -29px;
+  left: 3px;
+  width: 12px;
+  height: 23px;
+  border-radius: 60% 40% 55% 45%;
+  background: radial-gradient(ellipse at 50% 68%, #fff8d8 0 19%, #ffd36e 42%, #ff8c56 76%);
+  box-shadow: 0 0 12px 5px rgba(255, 185, 91, 0.45), 0 0 32px 12px rgba(255, 168, 84, 0.18);
+  transform-origin: 50% 90%;
+  animation: candle-flame 1.15s ease-in-out infinite alternate;
+}
+
+.candle-smoke {
+  position: absolute;
+  top: -36px;
+  left: 2px;
+  width: 14px;
+  height: 30px;
+  pointer-events: none;
+}
+
+.candle-smoke span {
+  position: absolute;
+  bottom: 0;
+  left: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: rgba(222, 220, 244, 0.58);
+  opacity: 0;
+}
+
+.cake-prompt {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: #fff0d0;
+  font-family: var(--handwritten-font);
+  font-size: clamp(1.7rem, 5.5vw, 2.45rem);
+  text-align: center;
+  text-shadow: 0 0 18px rgba(255, 206, 132, 0.38);
+}
+
+.cake-blow-button {
+  position: relative;
+  z-index: 1;
+  min-width: 154px;
+  margin-top: 6px;
+}
+
+.cake-blow-button:disabled {
+  cursor: default;
+}
+
+.cake-screen.is-blowing .candle-flame {
+  animation: flame-extinguish 480ms ease-in forwards;
+}
+
+.cake-screen.is-blowing .candle-smoke span {
+  animation: smoke-rise 820ms ease-out forwards;
+}
+
+.cake-screen.is-blowing .candle-smoke span:nth-child(2) {
+  animation-delay: 90ms;
+}
+
+.cake-screen.is-blowing .candle-smoke span:nth-child(3) {
+  animation-delay: 180ms;
+}
+
+.cake-screen.is-blowing .cake-glow {
+  animation: cake-glow 700ms ease-out both;
+}
+
+.balloon-screen {
+  position: fixed;
+  z-index: 5;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.balloon-screen.is-active {
+  animation: balloon-fade 4.2s ease-in forwards;
+}
+
+.celebration-balloon {
+  position: absolute;
+  bottom: -120px;
+  left: var(--balloon-x);
+  width: clamp(42px, 8vw, 66px);
+  height: clamp(55px, 10vw, 82px);
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(circle at 31% 25%, rgba(255, 255, 255, 0.65), transparent 22%), linear-gradient(145deg, rgba(255, 255, 255, 0.18), transparent 38%), var(--balloon-color);
+  box-shadow: 0 8px 19px rgba(0, 0, 0, 0.24), inset -7px -9px 16px rgba(20, 15, 44, 0.14);
+  animation: balloon-rise var(--flight-duration) cubic-bezier(0.25, 0.68, 0.35, 1) forwards;
+}
+
+.celebration-balloon::before {
+  position: absolute;
+  bottom: -7px;
+  left: calc(50% - 5px);
+  width: 10px;
+  height: 10px;
+  background: var(--balloon-color);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  content: "";
+}
+
+.celebration-balloon::after {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: 1px;
+  height: 48px;
+  background: rgba(244, 231, 255, 0.55);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.celebration-confetti {
+  position: absolute;
+  top: -16px;
+  left: var(--balloon-x);
+  width: 6px;
+  height: 10px;
+  border-radius: 2px;
+  background: var(--balloon-color);
+  animation: confetti-fall 3.2s linear var(--flight-delay) forwards;
+}
+
 .gift-screen,
 .birthday-scene {
   position: absolute;
@@ -385,6 +672,10 @@ main {
 .gift-screen {
   flex-direction: column;
   padding: 24px;
+}
+
+.gift-screen.is-arriving {
+  animation: gift-arrive 650ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .gift-screen.is-leaving {
@@ -702,7 +993,8 @@ main {
 }
 
 .sound-button {
-  position: absolute;
+  position: fixed;
+  z-index: 8;
   right: max(18px, env(safe-area-inset-right));
   bottom: max(18px, env(safe-area-inset-bottom));
   display: inline-flex;
@@ -718,11 +1010,15 @@ main {
   font-size: 0.8rem;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 700ms ease, background 200ms ease, border-color 200ms ease;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 700ms ease, visibility 700ms ease, background 200ms ease, border-color 200ms ease;
 }
 
 .sound-button.is-visible {
   opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
 }
 
 .sound-button:hover {
@@ -750,6 +1046,61 @@ main {
 @keyframes gift-float {
   0%, 100% { transform: translateY(0) rotate(-1deg); }
   50% { transform: translateY(-12px) rotate(1deg); }
+}
+
+@keyframes cake-appear {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes cake-dust {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -8px, 0); }
+}
+
+@keyframes candle-flame {
+  from { transform: rotate(-4deg) scale(0.96); }
+  to { transform: rotate(4deg) scale(1.06); }
+}
+
+@keyframes flame-extinguish {
+  0% { opacity: 1; transform: scale(1) rotate(0); }
+  48% { opacity: 0.8; transform: scale(0.55) rotate(9deg); }
+  100% { opacity: 0; transform: scale(0.08) rotate(-12deg); }
+}
+
+@keyframes smoke-rise {
+  0% { opacity: 0; transform: translate(0, 8px) scale(0.55); }
+  30% { opacity: 0.7; }
+  100% { opacity: 0; transform: translate(4px, -28px) scale(1.5); }
+}
+
+@keyframes cake-glow {
+  0%, 100% { opacity: 0.72; transform: scale(1); }
+  42% { opacity: 1; transform: scale(1.14); }
+}
+
+@keyframes balloon-rise {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(-4deg); }
+  12% { opacity: 1; }
+  48% { transform: translate3d(var(--balloon-drift), -52vh, 0) rotate(4deg); }
+  100% { opacity: 0.82; transform: translate3d(var(--balloon-finish), -125vh, 0) rotate(-3deg); }
+}
+
+@keyframes confetti-fall {
+  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); }
+  14% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate3d(var(--balloon-drift), 110vh, 0) rotate(620deg); }
+}
+
+@keyframes balloon-fade {
+  0%, 82% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes gift-arrive {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes gift-open {
@@ -821,6 +1172,10 @@ body.is-page-hidden::after {
   animation-play-state: paused !important;
 }
 
+body.is-page-hidden .cake-screen::after {
+  animation-play-state: paused !important;
+}
+
 @media (max-width: 767px) {
   body::before {
     opacity: 0.74;
@@ -857,6 +1212,18 @@ body.performance-mode .personal-note.is-visible {
 
 body.performance-mode .birthday-line {
   animation: title-float 5.5s ease-in-out infinite;
+}
+
+body.performance-mode .cake-screen::after {
+  animation: none;
+}
+
+body.performance-mode .cake-layer {
+  box-shadow: inset 0 -5px 8px rgba(114, 55, 60, 0.14), 0 8px 14px rgba(0, 0, 0, 0.24);
+}
+
+body.performance-mode .candle-flame {
+  box-shadow: 0 0 8px 3px rgba(255, 185, 91, 0.4), 0 0 18px 7px rgba(255, 168, 84, 0.15);
 }
 
 body.performance-mode .name-line {
@@ -910,6 +1277,21 @@ body.performance-mode .name-line {
     width: min(52vh, 250px);
   }
 
+  .cake-screen {
+    gap: 4px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .cake-content {
+    height: 245px;
+    transform: scale(0.82);
+  }
+
+  .cake-prompt {
+    font-size: clamp(1.4rem, 5vh, 2rem);
+  }
+
   .gift-prompt {
     margin-top: 8px;
   }
@@ -936,5 +1318,29 @@ body.performance-mode .name-line {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .cake-screen.is-blowing .candle-flame {
+    animation-duration: 480ms !important;
+  }
+
+  .cake-screen.is-blowing .candle-smoke span {
+    animation-duration: 820ms !important;
+  }
+
+  .cake-screen.is-blowing .cake-glow {
+    animation-duration: 700ms !important;
+  }
+
+  .balloon-screen.is-active {
+    animation-duration: 4.2s !important;
+  }
+
+  .celebration-balloon {
+    animation-duration: var(--flight-duration) !important;
+  }
+
+  .celebration-confetti {
+    animation-duration: 3.2s !important;
   }
 }

@@ -2,10 +2,12 @@
 
 An interactive birthday greeting website that transforms a simple birthday wish into a magical experience.
 
-The project features a gift-opening animation, personalized birthday messages, a starry night sky, fireworks, music, and shareable links that allow anyone to create customized birthday cards for friends and family.
+The project features a candle-blowing birthday cake, a brief balloon celebration, a gift-opening animation, personalized birthday messages, a starry night sky, fireworks, music, and shareable links that allow anyone to create customized birthday cards for friends and family.
 
 ## ✨ Features
 
+- 🕯️ Interactive candle-blowing cake introduction
+- 🎈 Lightweight balloon and confetti celebration
 - 🎁 Interactive gift-opening animation
 - 🌌 Animated galaxy-style background
 - ⭐ Twinkling stars and cosmic effects
@@ -37,6 +39,8 @@ The project features a gift-opening animation, personalized birthday messages, a
 3. Generate a shareable link.
 4. Send the link to someone special.
 5. The recipient unlocks a personalized birthday experience featuring:
+   - Birthday cake and candle-blowing interaction
+   - Balloon celebration
    - Gift opening animation
    - Animated sky
    - Personalized greeting
