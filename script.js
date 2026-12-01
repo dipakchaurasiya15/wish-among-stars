@@ -26,6 +26,16 @@
   const birthdayAudio = document.getElementById("birthdayAudio");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  canvas.addEventListener("contextlost", (event) => {
+    event.preventDefault();
+    if (animationFrame) window.cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  });
+  canvas.addEventListener("contextrestored", () => {
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    requestFrame();
+  });
+
   const allowedThemes = new Set(["galaxy", "fireworks", "space-dream", "gold-celebration"]);
   const defaultWishTitle = "A Letter Written Among The Stars ✨";
   const stars = [];
@@ -39,8 +49,23 @@
   let height = 0;
   let pixelRatio = 1;
   let isMobile = window.innerWidth < 768;
+  const deviceMemory = navigator.deviceMemory || 0;
+  const processorCount = navigator.hardwareConcurrency || 0;
+  const saveData = Boolean(navigator.connection && navigator.connection.saveData);
+  const performanceRequested = new URLSearchParams(window.location.search).get("performance") === "1";
+  let performanceMode = performanceRequested
+    || saveData
+    || (deviceMemory > 0 && deviceMemory <= 2)
+    || (processorCount > 0 && processorCount <= 2)
+    || (isMobile && deviceMemory > 0 && deviceMemory <= 4 && processorCount > 0 && processorCount <= 4);
+  let starsPerformanceMode = performanceMode;
+  const diagnosticsEnabled = new URLSearchParams(window.location.search).get("diagnostics") === "1";
   let sceneStarted = false;
   let lastFrame = 0;
+  let lastRenderedFrame = 0;
+  let lowFpsDuration = 0;
+  let diagnosticsStart = 0;
+  let diagnosticsFrames = 0;
   let lastLaunch = 0;
   let lastShootingStar = 0;
   let launchDelay = 700;
@@ -55,6 +80,8 @@
   let resumeMusicOnVisible = false;
   let activeCard = null;
   let musicUnavailable = false;
+
+  if (performanceMode) document.body.classList.add("performance-mode");
 
   function getCardData() {
     const formData = new FormData(generatorForm);
@@ -164,36 +191,56 @@
     }
   }
 
-  function resize() {
-    width = window.innerWidth;
-    height = window.innerHeight;
-    isMobile = width < 768;
-    pixelRatio = Math.min(window.devicePixelRatio || 1, isMobile ? 1 : 1.5);
-    canvas.width = Math.round(width * pixelRatio);
-    canvas.height = Math.round(height * pixelRatio);
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+  function resize(scheduleFrame = true) {
+    const nextWidth = window.innerWidth;
+    const nextHeight = window.innerHeight;
+    const nextIsMobile = nextWidth < 768;
+    const nextPixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      performanceMode ? (nextIsMobile ? 0.8 : 1) : (nextIsMobile ? 1 : 1.5)
+    );
+    const backingWidth = Math.round(nextWidth * nextPixelRatio);
+    const backingHeight = Math.round(nextHeight * nextPixelRatio);
+    const dimensionsChanged = width !== nextWidth || height !== nextHeight;
+    const qualityChanged = isMobile !== nextIsMobile
+      || pixelRatio !== nextPixelRatio
+      || starsPerformanceMode !== performanceMode;
+    width = nextWidth;
+    height = nextHeight;
+    isMobile = nextIsMobile;
+    pixelRatio = nextPixelRatio;
 
-    const desiredCount = isMobile
-      ? Math.max(90, Math.min(170, Math.round(width * height / 6000)))
-      : Math.max(220, Math.min(430, Math.round(width * height / 3000)));
-    stars.length = 0;
-    for (let i = 0; i < desiredCount; i += 1) {
-      stars.push({
-        x: Math.random() * width,
-        y: Math.random() * height,
-        radius: random(0.35, 1.55),
-        phase: random(0, Math.PI * 2),
-        speed: random(0.7, 2.3),
-        base: random(0.25, 0.82)
-      });
+    if (canvas.width !== backingWidth) canvas.width = backingWidth;
+    if (canvas.height !== backingHeight) canvas.height = backingHeight;
+    if (canvas.style.width !== `${width}px`) canvas.style.width = `${width}px`;
+    if (canvas.style.height !== `${height}px`) canvas.style.height = `${height}px`;
+    if (dimensionsChanged || qualityChanged) ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
+    if (dimensionsChanged || qualityChanged || stars.length === 0) {
+      const desiredCount = isMobile
+        ? (performanceMode ? 65 : Math.max(90, Math.min(170, Math.round(width * height / 6000))))
+        : (performanceMode ? 150 : Math.max(220, Math.min(430, Math.round(width * height / 3000))));
+      stars.length = 0;
+      for (let i = 0; i < desiredCount; i += 1) {
+        stars.push({
+          x: Math.random() * width,
+          y: Math.random() * height,
+          radius: random(0.35, 1.55),
+          phase: random(0, Math.PI * 2),
+          speed: random(0.7, 2.3),
+          base: random(0.25, 0.82)
+        });
+      }
     }
+    starsPerformanceMode = performanceMode;
     while (particles.length > maxFireworkParticles()) {
       const particle = particles.pop();
       if (particlePool.length < maxFireworkParticles()) particlePool.push(particle);
     }
-    requestFrame();
+    while (particlePool.length > maxFireworkParticles()) particlePool.pop();
+    while (rockets.length > maxActiveRockets()) rockets.pop();
+    while (shootingStars.length > (performanceMode ? 1 : (isMobile ? 1 : 2))) shootingStars.pop();
+    if (scheduleFrame) requestFrame();
   }
 
   function handleResize() {
@@ -202,7 +249,13 @@
   }
 
   function maxFireworkParticles() {
+    if (performanceMode) return isMobile ? 70 : 160;
     return isMobile ? 120 : 300;
+  }
+
+  function maxActiveRockets() {
+    if (performanceMode) return isMobile ? 1 : 2;
+    return isMobile ? 2 : 3;
   }
 
   function requestFrame() {
@@ -234,7 +287,7 @@
       ctx.beginPath();
       ctx.fillStyle = `rgba(235, 241, 255, ${alpha})`;
       ctx.shadowColor = "rgba(172, 201, 255, 0.75)";
-      ctx.shadowBlur = star.radius > 1.15 && !isMobile ? 5 : 0;
+      ctx.shadowBlur = star.radius > 1.15 && !isMobile && !performanceMode ? 5 : 0;
       ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -245,7 +298,7 @@
     const centerX = width / 2;
     const centerY = height / 2;
     const palette = ["#fff4bd", "#ffbd69", "#ff7ee5", "#9af5ff", "#d4a2ff"];
-    const sparkCount = isMobile ? 90 : 145;
+    const sparkCount = performanceMode ? (isMobile ? 55 : 90) : (isMobile ? 90 : 145);
     for (let i = 0; i < sparkCount; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const speed = random(1.3, 7.2);
@@ -279,7 +332,7 @@
       ctx.globalAlpha = alpha;
       ctx.fillStyle = spark.color;
       ctx.shadowColor = spark.color;
-      ctx.shadowBlur = isMobile ? 7 : 12;
+      ctx.shadowBlur = performanceMode ? 0 : (isMobile ? 7 : 12);
       ctx.beginPath();
       ctx.arc(spark.x, spark.y, spark.radius * alpha, 0, Math.PI * 2);
       ctx.fill();
@@ -290,7 +343,7 @@
 
   function drawShootingStars(time, delta) {
     if (time - lastShootingStar > random(4200, 8500)
-      && shootingStars.length < (isMobile ? 1 : 2)) {
+      && shootingStars.length < (performanceMode ? 1 : (isMobile ? 1 : 2))) {
       shootingStars.push({
         x: random(width * 0.08, width * 0.92),
         y: random(0, height * 0.38),
@@ -318,7 +371,7 @@
       ctx.strokeStyle = "#d9efff";
       ctx.lineWidth = 1.5;
       ctx.shadowColor = "#8befff";
-      ctx.shadowBlur = isMobile ? 5 : 9;
+      ctx.shadowBlur = performanceMode ? 0 : (isMobile ? 5 : 9);
       ctx.beginPath();
       ctx.moveTo(star.x, star.y);
       ctx.lineTo(star.x - star.vx * 7, star.y - star.vy * 7);
@@ -345,7 +398,7 @@
 
   function launchRocket() {
     const target = chooseTarget();
-    if (!target || rockets.length >= (isMobile ? 2 : 3)) return;
+    if (!target || rockets.length >= maxActiveRockets()) return;
     const startX = Math.max(0, Math.min(width, target.x + random(-width * 0.16, width * 0.16)));
     const startY = height + 12;
     const duration = random(0.85, 1.35);
@@ -462,7 +515,7 @@
       ctx.globalAlpha = 1;
       ctx.fillStyle = "#fff8d8";
       ctx.shadowColor = rocket.color;
-      ctx.shadowBlur = isMobile ? 7 : 13;
+      ctx.shadowBlur = performanceMode ? 0 : (isMobile ? 7 : 13);
       ctx.beginPath();
       ctx.arc(rocket.x, rocket.y, 2.3, 0, Math.PI * 2);
       ctx.fill();
@@ -505,9 +558,9 @@
       ctx.strokeStyle = particle.color;
       ctx.lineWidth = particle.radius * fade;
       ctx.shadowColor = particle.color;
-      ctx.shadowBlur = particle.sparkle
+      ctx.shadowBlur = performanceMode ? 0 : (particle.sparkle
         ? (isMobile ? 4 : 8)
-        : (isMobile ? 1.5 : 3);
+        : (isMobile ? 1.5 : 3));
       ctx.beginPath();
       ctx.moveTo(particle.previousX, particle.previousY);
       ctx.lineTo(particle.x, particle.y);
@@ -532,7 +585,7 @@
     ctx.rect(safe.left, safe.top, safe.right - safe.left, safe.bottom - safe.top);
     ctx.clip("evenodd");
 
-    if (time - lastLaunch >= launchDelay && rockets.length < (isMobile ? 2 : 3)) {
+    if (time - lastLaunch >= launchDelay && rockets.length < maxActiveRockets()) {
       launchRocket();
       lastLaunch = time;
       launchDelay = random(620, 1250);
@@ -544,8 +597,24 @@
 
   function frame(time) {
     animationFrame = 0;
-    const delta = Math.min((time - (lastFrame || time)) / 1000, 0.04);
+    if (performanceMode && lastRenderedFrame && time - lastRenderedFrame < 1000 / 30) {
+      requestFrame();
+      return;
+    }
+    const elapsed = lastFrame ? time - lastFrame : 0;
+    if (!performanceMode && elapsed >= 40) {
+      lowFpsDuration += elapsed;
+      if (lowFpsDuration >= 2500) {
+        performanceMode = true;
+        document.body.classList.add("performance-mode");
+        resize(false);
+      }
+    } else {
+      lowFpsDuration = Math.max(0, lowFpsDuration - elapsed * 2);
+    }
+    const delta = Math.min(elapsed / 1000, 0.04);
     lastFrame = time;
+    lastRenderedFrame = time;
     ctx.clearRect(0, 0, width, height);
     if (sceneStarted) {
       if (birthdayAudio.networkState === 3 && !musicUnavailable) {
@@ -554,6 +623,21 @@
       drawStars(time);
       drawShootingStars(time, delta);
       drawFireworks(time, delta);
+      if (diagnosticsEnabled) {
+        diagnosticsFrames += 1;
+        if (time - diagnosticsStart >= 5000) {
+          const fps = diagnosticsFrames * 1000 / (time - diagnosticsStart);
+          const memory = window.performance.memory;
+          console.info("[birthday-performance]", {
+            activeParticles: particles.length,
+            activeFireworks: rockets.length,
+            fps: Math.round(fps * 10) / 10,
+            heapUsedMiB: memory ? Math.round(memory.usedJSHeapSize / 104857.6) / 10 : "unavailable"
+          });
+          diagnosticsStart = time;
+          diagnosticsFrames = 0;
+        }
+      }
     }
     drawGiftBurst(delta);
     if (sceneStarted || giftSparks.length) {
@@ -570,7 +654,7 @@
         noteRevealTimeout = window.setTimeout(() => {
           birthdayMessage.classList.remove("is-letter-sparking");
           personalNote.hidden = false;
-          window.requestAnimationFrame(() => personalNote.classList.add("is-visible"));
+          personalNote.classList.add("is-visible");
         }, reducedMotion.matches ? 20 : 500);
       }, reducedMotion.matches ? 20 : 950);
     }
@@ -666,6 +750,10 @@
     giftScreen.classList.add("is-opening");
     giftBurst();
     lastFrame = 0;
+    lastRenderedFrame = 0;
+    lowFpsDuration = 0;
+    diagnosticsStart = performance.now();
+    diagnosticsFrames = 0;
     lastLaunch = performance.now();
     lastShootingStar = performance.now();
     typeText();
@@ -770,6 +858,9 @@
       if (animationFrame) window.cancelAnimationFrame(animationFrame);
       animationFrame = 0;
       lastFrame = 0;
+      lastRenderedFrame = 0;
+      diagnosticsStart = performance.now();
+      diagnosticsFrames = 0;
       return;
     }
 
@@ -784,6 +875,7 @@
       scheduleMusicCheck();
     }
   });
+  document.body.classList.toggle("is-page-hidden", document.hidden);
 
   window.addEventListener("resize", handleResize, { passive: true });
   resize();
