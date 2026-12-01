@@ -10,21 +10,15 @@ From making a wish and blowing out a candle to opening a personalized gift among
 
 ## 📸 Preview
 
-### Birthday Card Generator
+<p align="center">
+  <img src="assets/screenshots/Generator-page.jpeg" width="45%" alt="Birthday Card Generator">
+  <img src="assets/screenshots/cake.jpeg" width="45%" alt="Birthday Cake and Candle">
+</p>
 
-![Birthday Card Generator](assets/screenshots/Generator-page.jpeg)
-
-### Birthday Cake & Candle
-
-![Birthday Cake and Candle](assets/screenshots/cake.jpeg)
-
-### Gift Opening Experience
-
-![Gift Opening Experience](assets/screenshots/Gift.jpeg)
-
-### Final Birthday Scene
-
-![Final Birthday Scene](assets/screenshots/Final.jpeg)
+<p align="center">
+  <img src="assets/screenshots/Gift.jpeg" width="45%" alt="Gift Opening Experience">
+  <img src="assets/screenshots/Final.jpeg" width="45%" alt="Final Birthday Scene">
+</p>
 
 ---
 
