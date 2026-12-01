@@ -1,23 +1,72 @@
-# 🎁 Surprise For You
+# 🌌 Wish Among Stars
 
-An interactive birthday greeting website that transforms a simple birthday wish into a magical experience.
+An interactive birthday greeting experience that transforms a simple birthday message into a magical journey.
 
-The project features a candle-blowing birthday cake, a brief balloon celebration, a gift-opening animation, personalized birthday messages, a starry night sky, fireworks, music, and shareable links that allow anyone to create customized birthday cards for friends and family.
+From making a wish and blowing out a candle to opening a personalized gift among the stars, every step is designed to create a memorable celebration experience.
 
-## ✨ Features
+## ✨ Live Demo
 
-- 🕯️ Interactive candle-blowing cake introduction
-- 🎈 Lightweight balloon and confetti celebration
-- 🎁 Interactive gift-opening animation
-- 🌌 Animated galaxy-style background
+🔗 https://dipakchaurasiya15.github.io/wish-among-stars/
+
+## 📸 Preview
+
+### Birthday Card Generator
+
+![Birthday Card Generator](assets/screenshots/Generator-page.jpeg)
+
+### Birthday Cake & Candle
+
+![Birthday Cake and Candle](assets/screenshots/cake.jpeg)
+
+### Gift Opening Experience
+
+![Gift Opening Experience](assets/screenshots/Gift.jpeg)
+
+### Final Birthday Scene
+
+![Final Birthday Scene](assets/screenshots/Final.jpeg)
+
+---
+
+## 🎂 Experience Flow
+
+```text
+Birthday Card Generator
+            ↓
+       Birthday Cake
+            ↓
+       Blow Candle
+            ↓
+    Balloon Celebration
+            ↓
+        Open Gift
+            ↓
+     Wish Among Stars
+            ↓
+    Personal Letter 💌
+            ↓
+       Fireworks 🎆
+```
+
+---
+
+## 🚀 Features
+
+- 🕯️ Interactive birthday cake and candle-blowing experience
+- 🎈 Balloon and confetti celebration sequence
+- 🎁 Animated gift-opening interaction
+- 🌌 Galaxy-inspired visual design
 - ⭐ Twinkling stars and cosmic effects
 - 🎂 Personalized birthday messages
 - 💌 Custom heartfelt letter section
-- 🎹 Background birthday music
-- 🎆 Flower-style fireworks with rocket trails
-- 📱 Fully responsive mobile-friendly design
-- 🔗 Shareable links using URL parameters
+- 🎵 Background birthday music
+- 🎆 Animated flower-style fireworks
+- 📱 Mobile-first responsive design
+- 🔗 Shareable personalized links
+- ⚡ Automatic performance optimization
 - 🚀 Hosted using GitHub Pages
+
+---
 
 ## 🛠️ Technologies Used
 
@@ -26,7 +75,10 @@ The project features a candle-blowing birthday cake, a brief balloon celebration
 - Vanilla JavaScript
 - Canvas API
 - Git
+- GitHub
 - GitHub Pages
+
+---
 
 ## 🎯 How It Works
 
@@ -36,47 +88,49 @@ The project features a candle-blowing birthday cake, a brief balloon celebration
    - Birthday Message
    - Personal Letter
    - Sender Name
-3. Generate a shareable link.
-4. Send the link to someone special.
-5. The recipient unlocks a personalized birthday experience featuring:
-   - Birthday cake and candle-blowing interaction
+3. Generate a personalized link.
+4. Share the link with someone special.
+5. The recipient unlocks a complete birthday experience featuring:
+   - Cake and candle interaction
    - Balloon celebration
    - Gift opening animation
-   - Animated sky
    - Personalized greeting
+   - Letter among the stars
    - Fireworks
-   - Background music
+   - Music
 
-## ⚙️ Performance diagnostics
+---
 
-Add `?diagnostics=1` to the page URL to log active firework particles, active rockets, average rendered FPS, and JavaScript heap usage to the browser console every five seconds while the birthday scene is running. Heap usage is reported as unavailable in browsers that do not expose it. Add `?performance=1` to force the reduced rendering mode for testing; both options can be combined as `?diagnostics=1&performance=1`.
+## ⚙️ Performance & Diagnostics
 
-The page automatically enables a reduced rendering mode on devices reporting low memory, few CPU cores, or data-saving mode, and when it detects sustained low frame rates. This mode lowers canvas and effect density and disables the most expensive blur and shadow animations.
+Diagnostic mode:
 
-## 🌐 Live Demo
+```text
+?diagnostics=1
+```
 
-Visit the website:
+Performance mode:
 
-**https://dipakchaurasiya15.github.io/wish-among-stars/**
+```text
+?performance=1
+```
 
-## 📸 Preview
+Combined:
 
-Add screenshots of the website here.
+```text
+?diagnostics=1&performance=1
+```
 
-Suggested screenshots:
-- Gift screen
-- Birthday greeting screen
-- Fireworks animation
-- Personalized letter section
+Diagnostics display:
 
-## 🚀 Future Improvements
+- Active firework particles
+- Active rockets
+- Average FPS
+- JavaScript heap usage (where supported)
 
-- Multiple visual themes
-- Photo uploads
-- Downloadable birthday cards
-- QR code sharing
-- Birthday countdown timer
-- Multi-language support
+The project automatically enables a reduced rendering mode on lower-performance devices to improve stability and battery life.
+
+---
 
 ## 👨‍💻 Author
 
@@ -86,6 +140,20 @@ Computer Engineering Student
 
 GitHub: https://github.com/dipakchaurasiya15
 
+---
+
+## 🌟 Future Improvements
+
+- Multiple visual themes
+- Photo uploads
+- Downloadable birthday cards
+- QR code sharing
+- Birthday countdown timer
+- Multi-language support
+- Custom music selection
+
+---
+
 ## 📜 License
 
-This project is open source and available for educational and personal use.
+This project is open source and intended for educational and personal use.
